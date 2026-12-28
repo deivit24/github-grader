@@ -1,0 +1,398 @@
+# GitHub Scoring Rubric — the default shipped with ghgrader.
+#
+# This file is data. Edit it to change how candidates are graded; no Python changes
+# are needed. Export an editable copy with:
+#
+#     ghgrader rubric init my-rubric.yaml
+#     ghgrader rubric validate my-rubric.yaml
+#     ghgrader score <username> --rubric my-rubric.yaml
+#
+# Totals are derived from `criteria`, so adding or removing a row rescales the rubric
+# automatically. Unknown keys are rejected, so a typo fails loudly.
+
+name: Full-Stack AI Engineer
+version: "1.0"
+
+# ---------------------------------------------------------------------------
+# Criteria
+# ---------------------------------------------------------------------------
+# method: deterministic | llm | hybrid
+#   deterministic — scored from measurable facts, fully repeatable
+#   llm           — needs reading comprehension, scored by the judging stage
+#   hybrid        — split; deterministic_points + llm_points must equal max_points
+#
+# Delete a row to drop the criterion entirely. The total rescales to match.
+#
+# Any criterion with LLM points MUST also declare:
+#   scope          — `repository` (judged per repo, then aggregated) or `profile`
+#   guidance_file  — markdown holding the band anchors the judge applies
+#                    (or `guidance:` inline instead)
+# Both are validated at load, so a criterion can never be asked for and then
+# silently left unscored. Adding a new LLM criterion needs no Python changes:
+# write a guidance file next to the others and point at it.
+
+criteria:
+  - key: repo_organization
+    name: Repository Organization
+    category: 1. Repository Structure & Code Hygiene
+    max_points: 10
+    method: hybrid
+    deterministic_points: 4    # source/test dirs, config separation, root tidiness
+    llm_points: 6              # does the layout actually suit this project
+    scope: repository
+    guidance_file: guidance/repo_organization.md
+
+  - key: commit_hygiene
+    name: Commit Hygiene
+    category: 1. Repository Structure & Code Hygiene
+    max_points: 25
+    method: hybrid
+    deterministic_points: 12   # cadence, granularity, dump detection, message shape
+    llm_points: 13             # are messages descriptive, do files match the message
+    scope: repository
+    guidance_file: guidance/commit_hygiene.md
+
+  - key: code_readability
+    name: Code Readability
+    category: 1. Repository Structure & Code Hygiene
+    max_points: 5
+    method: llm
+    scope: repository
+    guidance_file: guidance/code_readability.md
+
+  - key: stack_proficiency
+    name: Language/Framework Proficiency
+    category: 2. Technical Depth & Stack Familiarity
+    max_points: 20
+    method: deterministic
+
+  - key: solution_complexity
+    name: Solution Complexity
+    category: 2. Technical Depth & Stack Familiarity
+    max_points: 15
+    method: llm
+    # A capability question -- "can they build real systems?" -- so it is answered by
+    # their strongest work, not dragged down by old coursework. Habit criteria
+    # (commit hygiene, readability, README) keep the default `mean`.
+    aggregation: best
+    best_of: 3
+    scope: repository
+    guidance_file: guidance/solution_complexity.md
+
+  - key: collaboration
+    name: Collaboration Practices
+    category: 3. Collaboration, Compliance & Professionalism
+    max_points: 7
+    method: deterministic
+
+  - key: compliance
+    name: Compliance Readiness
+    category: 3. Collaboration, Compliance & Professionalism
+    max_points: 5
+    method: deterministic
+
+  - key: readme_quality
+    name: README Quality
+    category: 4. Documentation, Transparency & Governance
+    max_points: 3
+    method: llm
+    scope: repository
+    guidance_file: guidance/readme_quality.md
+
+  - key: internal_docs
+    name: Comments & Internal Docs
+    category: 4. Documentation, Transparency & Governance
+    max_points: 3
+    method: hybrid
+    deterministic_points: 1    # markdown docs beyond the README
+    llm_points: 2              # docstrings and comment quality
+    scope: repository
+    guidance_file: guidance/internal_docs.md
+
+  - key: profile_presentation
+    name: Profile Presentation
+    category: 5. Portfolio Presentation & Engagement
+    max_points: 3
+    method: hybrid
+    deterministic_points: 1    # bio, display name, pinned repos present
+    llm_points: 2              # is the bio AI-written, is the avatar a real photo
+    scope: profile
+    guidance_file: guidance/profile_presentation.md
+
+  - key: recency
+    name: Recency of Activity
+    category: 5. Portfolio Presentation & Engagement
+    max_points: 1
+    method: deterministic
+
+  - key: showcased_projects
+    name: Showcased Projects
+    category: 5. Portfolio Presentation & Engagement
+    max_points: 1
+    method: llm
+    scope: profile
+    guidance_file: guidance/showcased_projects.md
+
+  - key: starred_projects
+    name: Starred Projects
+    category: 5. Portfolio Presentation & Engagement
+    max_points: 2
+    method: hybrid
+    deterministic_points: 1    # engagement volume
+    llm_points: 1              # what the interests signal
+    scope: profile
+    guidance_file: guidance/starred_projects.md
+
+# ---------------------------------------------------------------------------
+# Stack table — Full-Stack AI Engineer (Python + React/TypeScript on Azure)
+# ---------------------------------------------------------------------------
+# Transferable-credit weighting. The score splits into core coverage and breadth:
+#
+#   score = max_points × (core_weight × core_share + breadth_weight × breadth_share)
+#
+# core_share saturates at `core_target`, derived by summing the core tier weights
+# below — so removing a core entry rescales the target automatically.
+#
+# Detection notes:
+#   packages — matched on word boundaries inside manifests (package.json,
+#              requirements.txt, pyproject.toml …), so `react` misses `preact`
+#   files    — matched against the FILE NAME only, never the directory, so a
+#              pattern like `.github/workflows/*.yml` cannot be expressed
+#
+# Core mirrors the minimum requirements; adjacent mirrors the preferred list plus
+# genuinely transferable neighbours.
+
+stack:
+  tier_weights:
+    core: 1.0
+    adjacent: 0.7
+    other: 0.3
+
+  # Thirteen adjacent entries. Cloud and automated testing were removed from the
+  # table entirely, so neither contributes to this score at all.
+  breadth_target: 4.5
+
+  # Full-stack work genuinely rewards polyglot breadth, so the tail keeps the
+  # default allowance rather than the tighter cap a specialist role would use.
+  max_other_credit: 0.9
+
+  core_weight: 0.75
+  breadth_weight: 0.25
+
+  technologies:
+    # -- core: the minimum requirements --------------------------------------
+    - key: python
+      label: Python
+      tier: core
+      languages: [python]
+
+    - key: python_api
+      label: Python API / service development
+      tier: core
+      packages:
+        [fastapi, uvicorn, starlette, pydantic, flask, django, djangorestframework,
+         quart, litestar, connexion, gunicorn, celery]
+
+    - key: react
+      label: React
+      tier: core
+      packages: [react, react-dom]
+
+    - key: typescript
+      label: TypeScript
+      tier: core
+      languages: [typescript]
+      packages: [typescript]
+      files: [tsconfig.json]
+
+    - key: databases
+      label: Relational / NoSQL data stores
+      tier: core
+      languages: [sql, plpgsql, tsql]
+      packages:
+        [sqlalchemy, alembic, psycopg, psycopg2, asyncpg, sqlmodel, pymongo, motor,
+         azure-cosmos, redis, prisma, drizzle-orm, typeorm, sequelize, mongoose,
+         duckdb, snowflake-connector-python]
+      files: ["*.sql", alembic.ini]
+
+    - key: llm_integration
+      label: LLM-enabled application patterns
+      tier: core
+      packages:
+        [openai, anthropic, "@anthropic-ai/sdk", langchain, langchain-openai,
+         langgraph, llama-index, llamaindex, litellm, semantic-kernel,
+         azure-ai-inference, instructor, ai, "@ai-sdk/react"]
+      keywords: [llm, gpt, prompt-engineering, ai-assistant, chatbot, copilot]
+
+    # -- adjacent: preferred requirements and transferable neighbours --------
+    - key: azure_ai_services
+      label: Azure AI services
+      tier: adjacent
+      # Azure OpenAI, AI Foundry, Databricks, Document Intelligence.
+      packages:
+        [azure-ai-ml, azure-ai-formrecognizer, azure-ai-documentintelligence,
+         azure-search-documents, azure-ai-projects, databricks-sql-connector,
+         databricks-sdk, "@azure/openai"]
+      keywords: [azure-openai, ai-foundry, databricks, document-intelligence]
+
+    - key: rag_vector_search
+      label: RAG / embeddings / vector search
+      tier: adjacent
+      packages:
+        [chromadb, pinecone-client, weaviate-client, qdrant-client, faiss-cpu,
+         pgvector, sentence-transformers, tiktoken, unstructured]
+      keywords: [rag, embeddings, vector-search, semantic-search, retrieval-augmented]
+
+    - key: containers
+      label: Containers / orchestration
+      tier: adjacent
+      files: [Dockerfile, "Dockerfile.*", "docker-compose*.y*ml", Chart.yaml, .dockerignore]
+      packages: [kubernetes, docker]
+      keywords: [kubernetes, docker, containerised]
+
+    - key: ci_cd
+      label: CI/CD & DevSecOps
+      tier: adjacent
+      # Detection is now reliable: `.github/workflows/*` matches the full path.
+      # Promoting this to `core` is defensible if CI/CD is a hard requirement
+      # for the role rather than a preference.
+      # A directory-scoped pattern matches the full path, so the workflows
+      # directory is found regardless of what the files inside are called.
+      files:
+        [".github/workflows/*", ".circleci/*", .gitlab-ci.yml, Jenkinsfile,
+         "azure-pipelines*.yml", buildspec.yml, cloudbuild.yaml,
+         .pre-commit-config.yaml]
+      keywords: [github-actions, ci-cd, devsecops]
+
+    - key: auth_security
+      label: Authentication / authorisation & secure patterns
+      tier: adjacent
+      # "Enterprise authentication/authorization" and "secure patterns that
+      # protect sensitive government information" are called out repeatedly.
+      packages:
+        [python-jose, pyjwt, authlib, passlib, bcrypt, "@azure/msal-browser",
+         "@azure/msal-react", oidc-client-ts, next-auth, keycloak-js, jwt-decode]
+      keywords: [oauth, oidc, saml, rbac, zero-trust]
+
+    - key: html_css
+      label: HTML / CSS
+      tier: adjacent
+      languages: [html, css, scss, sass, less]
+      packages: [tailwindcss, sass, styled-components, "@emotion/react", postcss]
+
+    - key: react_meta
+      label: Next.js / Remix / routing
+      tier: adjacent
+      packages: [next, "@remix-run/react", gatsby, react-router-dom]
+
+    - key: state_management
+      label: Frontend state management
+      tier: adjacent
+      packages: [redux, "@reduxjs/toolkit", zustand, jotai, recoil, mobx, xstate]
+
+    - key: accessibility
+      label: Accessibility (508 / WCAG)
+      tier: adjacent
+      packages: [eslint-plugin-jsx-a11y, axe-core, "@axe-core/react", jest-axe, react-aria, pa11y]
+      keywords: [accessibility, a11y, wcag, section-508]
+
+    - key: javascript
+      label: JavaScript (untyped)
+      tier: adjacent
+      # Shows the work can be done; TypeScript is what the role requires, so
+      # plain JavaScript earns transferable credit rather than core.
+      languages: [javascript]
+
+    - key: other_spa
+      label: Vue / Svelte / Angular
+      tier: adjacent
+      languages: [vue, svelte]
+      packages: [vue, nuxt, svelte, "@sveltejs/kit", "@angular/core"]
+
+    - key: node_backend
+      label: Node backend
+      tier: adjacent
+      packages: [express, fastify, "@nestjs/core", koa, hapi]
+
+    # -- other: breadth credit, capped by max_other_credit -------------------
+    - key: go
+      label: Go
+      tier: other
+      languages: [go]
+
+    - key: rust
+      label: Rust
+      tier: other
+      languages: [rust]
+
+    - key: java_kotlin
+      label: Java / Kotlin
+      tier: other
+      languages: [java, kotlin]
+
+    - key: csharp
+      label: C#
+      tier: other
+      languages: ["c#", csharp]
+
+    - key: ruby
+      label: Ruby
+      tier: other
+      languages: [ruby]
+
+    - key: php
+      label: PHP
+      tier: other
+      languages: [php]
+
+    - key: elixir
+      label: Elixir
+      tier: other
+      languages: [elixir]
+
+    - key: mobile
+      label: Mobile
+      tier: other
+      languages: [swift, "objective-c"]
+      packages: [react-native, expo]
+
+    - key: cpp
+      label: C / C++
+      tier: other
+      languages: [c, "c++"]
+
+# ---------------------------------------------------------------------------
+# Thresholds
+# ---------------------------------------------------------------------------
+
+thresholds:
+  # A non-initial commit touching more files than this is a candidate "big dump".
+  big_dump_file_count: 50
+
+  # An initial commit holding this share of the tree, in a repo with few commits,
+  # is the shape of code uploaded wholesale rather than developed in place.
+  single_dump_tree_share: 0.8
+  single_dump_max_commits: 5
+
+  # Share of commits inside one 24-hour window before a history reads as a burst.
+  burst_ratio_threshold: 0.9
+
+  min_descriptive_subject_chars: 15
+
+  # Commit subjects conveying nothing. Compared lowercased with punctuation stripped.
+  generic_messages:
+    [update, updates, updated, fix, fixes, fixed, "fix stuff", stuff, changes,
+     change, commit, commits, wip, test, tests, testing, final, "final commit",
+     done, asdf, misc, cleanup, "clean up", temp, minor, "minor changes", new,
+     edit, edits, revert, amend, push, "first commit", initial, ".", "..", "...",
+     a, x]
+
+  # Filenames that commonly hold credentials. Presence raises a review flag for a
+  # human; it never auto-rejects a candidate.
+  secret_file_patterns:
+    [".env", ".env.*", "*.pem", "*.key", id_rsa, id_dsa, "*.p12", "*.pfx",
+     credentials.json, serviceaccountkey.json, "secrets.y*ml", .npmrc, .pypirc,
+     "*.keystore", "*.jks"]
+
+  # Templates are good practice, not leaks.
+  secret_file_exempt_suffixes: [".example", ".sample", ".template", ".dist", ".md"]

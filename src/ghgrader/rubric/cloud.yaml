@@ -1,0 +1,322 @@
+# Cloud Automation Engineer — Azure / Terraform / CI-CD.
+#
+# Differs from the application rubrics in two ways beyond the stack table:
+#   * five criteria use infrastructure-specific band anchors in guidance/cloud/,
+#     because the shared anchors describe application development and would
+#     systematically misjudge an IaC candidate
+#   * solution_complexity carries more weight and stack_proficiency less, since
+#     the discipline is judged more by how change reaches an environment than by
+#     the number of technologies named
+
+name: Cloud Automation Engineer
+version: "1.0"
+
+# ---------------------------------------------------------------------------
+# Criteria
+# ---------------------------------------------------------------------------
+
+criteria:
+  - key: repo_organization
+    name: Repository Organization
+    category: 1. Repository Structure & Code Hygiene
+    max_points: 10
+    method: hybrid
+    deterministic_points: 4
+    llm_points: 6
+    scope: repository
+    guidance_file: guidance/cloud/repo_organization.md
+
+  - key: commit_hygiene
+    name: Commit Hygiene
+    category: 1. Repository Structure & Code Hygiene
+    max_points: 22
+    method: hybrid
+    deterministic_points: 11
+    llm_points: 11
+    scope: repository
+    guidance_file: guidance/commit_hygiene.md
+
+  - key: code_readability
+    name: Code Readability
+    category: 1. Repository Structure & Code Hygiene
+    max_points: 6
+    method: llm
+    scope: repository
+    guidance_file: guidance/cloud/code_readability.md
+
+  - key: stack_proficiency
+    name: Language/Framework Proficiency
+    category: 2. Technical Depth & Stack Familiarity
+    max_points: 16
+    method: deterministic
+
+  - key: solution_complexity
+    name: Solution Complexity
+    category: 2. Technical Depth & Stack Familiarity
+    max_points: 18
+    method: llm
+    scope: repository
+    # A capability question: their strongest infrastructure work answers whether
+    # they can build a real platform, not their average repository.
+    aggregation: best
+    best_of: 3
+    guidance_file: guidance/cloud/solution_complexity.md
+
+  - key: collaboration
+    name: Collaboration Practices
+    category: 3. Collaboration, Compliance & Professionalism
+    max_points: 8
+    method: deterministic
+
+  - key: compliance
+    name: Compliance Readiness
+    category: 3. Collaboration, Compliance & Professionalism
+    max_points: 8
+    method: deterministic
+
+  - key: readme_quality
+    name: README Quality
+    category: 4. Documentation, Transparency & Governance
+    max_points: 4
+    method: llm
+    scope: repository
+    guidance_file: guidance/cloud/readme_quality.md
+
+  - key: internal_docs
+    name: Comments & Internal Docs
+    category: 4. Documentation, Transparency & Governance
+    max_points: 4
+    method: hybrid
+    deterministic_points: 1
+    llm_points: 3
+    scope: repository
+    guidance_file: guidance/cloud/internal_docs.md
+
+  - key: profile_presentation
+    name: Profile Presentation
+    category: 5. Portfolio Presentation & Engagement
+    max_points: 2
+    method: hybrid
+    deterministic_points: 1
+    llm_points: 1
+    scope: profile
+    guidance_file: guidance/profile_presentation.md
+
+  - key: recency
+    name: Recency of Activity
+    category: 5. Portfolio Presentation & Engagement
+    max_points: 1
+    method: deterministic
+
+  - key: showcased_projects
+    name: Showcased Projects
+    category: 5. Portfolio Presentation & Engagement
+    max_points: 1
+    method: llm
+    scope: profile
+    guidance_file: guidance/showcased_projects.md
+
+# ---------------------------------------------------------------------------
+# Stack table
+# ---------------------------------------------------------------------------
+# Detection note specific to this discipline: `*.tf` files are read as manifests,
+# so their CONTENTS are searchable. Provider and resource names such as `azurerm`
+# are therefore strong, reliable signals — which matters because infrastructure
+# repositories have no package.json or requirements.txt to inspect.
+
+stack:
+  tier_weights:
+    core: 1.0
+    adjacent: 0.7
+    other: 0.3
+
+  breadth_target: 3.0
+
+  # A specialist role: application languages are genuine breadth but should not
+  # rival evidence of actually automating cloud infrastructure.
+  max_other_credit: 0.6
+
+  core_weight: 0.75
+  breadth_weight: 0.25
+
+  technologies:
+    # -- core: the minimum requirements --------------------------------------
+    - key: terraform_iac
+      label: Terraform / IaC
+      tier: core
+      languages: [hcl]
+      files: ["*.tf", "*.tfvars", ".terraform.lock.hcl", "terragrunt.hcl"]
+      packages: [terraform, terragrunt]
+      keywords: [terraform, terragrunt, infrastructure-as-code]
+
+    - key: azure
+      label: Azure
+      tier: core
+      # `azurerm` appears in every Azure Terraform configuration, and .tf contents
+      # are searchable, so this is the most reliable signal in the table.
+      packages:
+        [azurerm, azuread, azapi, azure-identity, azure-mgmt-resource,
+         azure-storage-blob, azure-keyvault-secrets, "@azure/identity"]
+      files: ["*.bicep", azuredeploy.json, azure-pipelines.yml]
+      keywords: [azure, aks, entra, azure-devops]
+
+    - key: cicd_pipelines
+      label: CI/CD pipelines
+      tier: core
+      # Directory-scoped patterns match the full path, so the workflows directory
+      # is detectable regardless of what the individual files are called.
+      files:
+        [".github/workflows/*", ".gitlab-ci.yml", ".circleci/*", "azure-pipelines*.yml",
+         Jenkinsfile, buildspec.yml, cloudbuild.yaml, ".pre-commit-config.yaml"]
+      keywords: [github-actions, ci-cd, devsecops, pipeline]
+
+    - key: containers
+      label: Docker / cloud-native delivery
+      tier: core
+      files: [Dockerfile, "Dockerfile.*", "docker-compose*.y*ml", .dockerignore]
+      packages: [docker]
+      keywords: [docker, container, containerised, containerized]
+
+    - key: scripting
+      label: Python / PowerShell / Bash
+      tier: core
+      languages: [python, powershell, shell]
+      files: ["*.ps1", "*.psm1", "*.sh"]
+
+    - key: observability
+      label: Logging, monitoring & telemetry
+      tier: core
+      packages:
+        [azure-monitor-opentelemetry, applicationinsights, opentelemetry-api,
+         opentelemetry-sdk, prometheus-client, datadog, azurerm_monitor_metric_alert,
+         azurerm_log_analytics_workspace, azurerm_application_insights]
+      files: [prometheus.yml, alertmanager.yml, grafana.ini, "otel-collector*.y*ml"]
+      keywords:
+        [observability, monitoring, telemetry, prometheus, grafana, datadog,
+         azure-monitor, app-insights, alerting]
+
+    # -- adjacent: the preferred list and transferable neighbours ------------
+    - key: kubernetes_gitops
+      label: Kubernetes / AKS / Helm / GitOps
+      tier: adjacent
+      files: [Chart.yaml, kustomization.yaml, skaffold.yaml, "helmfile.y*ml"]
+      packages: [kubernetes, helm, argocd, "argo-cd", fluxcd, azurerm_kubernetes_cluster]
+      keywords: [kubernetes, k8s, aks, helm, gitops, argocd, flux]
+
+    - key: security_automation
+      label: Secrets, identity & access automation
+      tier: adjacent
+      packages:
+        [azurerm_key_vault, azurerm_role_assignment, azurerm_private_endpoint, hvac,
+         sops, "azure-keyvault-secrets", "@azure/keyvault-secrets"]
+      files: [".sops.yaml", "sealed-secret*.y*ml"]
+      keywords: [key-vault, entra, least-privilege, private-endpoint, zero-trust, rbac]
+
+    - key: policy_compliance
+      label: Policy-as-code & compliance automation
+      tier: adjacent
+      packages:
+        [checkov, tfsec, terrascan, tflint, conftest, "open-policy-agent", opa,
+         terratest, kics, azurerm_policy_definition]
+      files: [".checkov.y*ml", ".tflint.hcl", sentinel.hcl, ".terrascan.toml"]
+      keywords: [fedramp, fisma, ato, nist, stig, cis-benchmark, policy-as-code, compliance]
+
+    - key: azure_ai_platform
+      label: Azure AI platform services
+      tier: adjacent
+      packages:
+        [azurerm_cognitive_account, azurerm_databricks_workspace, azure-ai-ml,
+         azure-ai-projects, databricks-sdk, databricks-sql-connector]
+      keywords: [azure-openai, ai-foundry, databricks, cognitive-services]
+
+    - key: mlops
+      label: MLOps / model release automation
+      tier: adjacent
+      packages: [mlflow, kubeflow, bentoml, seldon-core, azureml-sdk, "azure-ai-ml"]
+      keywords: [mlops, model-deployment, model-registry, llmops]
+
+    - key: config_management
+      label: Configuration management
+      tier: adjacent
+      files: [ansible.cfg, "playbook*.y*ml", "site.y*ml", Vagrantfile]
+      packages: [ansible, "ansible-core", chef, puppet, salt]
+      keywords: [ansible, chef, puppet, saltstack]
+
+    - key: other_iac
+      label: Other IaC tooling
+      tier: adjacent
+      packages: [pulumi, "aws-cdk-lib", troposphere, cloudformation]
+      files: [Pulumi.yaml, cdk.json, template.json]
+
+    - key: other_clouds
+      label: AWS / GCP
+      tier: adjacent
+      # Provider blocks in .tf make these reliable without a keyword substring,
+      # which would false-match words like "laws" in a description.
+      packages: [aws, boto3, google, "google-cloud-storage", awscli]
+      files: [serverless.yml]
+
+    # -- other: breadth credit, capped by max_other_credit -------------------
+    - key: go
+      label: Go
+      tier: other
+      languages: [go]
+
+    - key: javascript_typescript
+      label: JavaScript / TypeScript
+      tier: other
+      languages: [javascript, typescript]
+
+    - key: csharp
+      label: C#
+      tier: other
+      languages: ["c#", csharp]
+
+    - key: java_kotlin
+      label: Java / Kotlin
+      tier: other
+      languages: [java, kotlin]
+
+    - key: ruby
+      label: Ruby
+      tier: other
+      languages: [ruby]
+
+    - key: rust
+      label: Rust
+      tier: other
+      languages: [rust]
+
+# ---------------------------------------------------------------------------
+# Thresholds
+# ---------------------------------------------------------------------------
+# Two knobs are deliberately looser than the application rubrics. Infrastructure
+# repositories legitimately land many files at once — a module set, a generated
+# lock file, an environment scaffold — so the dump detectors would otherwise fire
+# on normal, competent work.
+
+thresholds:
+  big_dump_file_count: 80
+  single_dump_tree_share: 0.9
+  single_dump_max_commits: 3
+  burst_ratio_threshold: 0.9
+  min_descriptive_subject_chars: 15
+
+  generic_messages:
+    [update, updates, updated, fix, fixes, fixed, "fix stuff", stuff, changes,
+     change, commit, commits, wip, test, tests, testing, final, "final commit",
+     done, asdf, misc, cleanup, "clean up", temp, minor, "minor changes", new,
+     edit, edits, revert, amend, push, "first commit", initial, ".", "..", "...",
+     a, x, "terraform fmt", "tf fmt", retry, rerun]
+
+  # Infrastructure work handles credentials constantly, so the leak surface is
+  # wider than for an application repository.
+  secret_file_patterns:
+    [".env", ".env.*", "*.pem", "*.key", id_rsa, id_dsa, "*.p12", "*.pfx",
+     credentials.json, serviceaccountkey.json, "secrets.y*ml", .npmrc, .pypirc,
+     "*.keystore", "*.jks", "*.tfstate", "*.tfstate.backup", "*.tfvars",
+     azure.json, .publishsettings, kubeconfig, ".kube/config"]
+
+  # `.tfvars` commonly holds real values, but the example and template variants
+  # are published on purpose.
+  secret_file_exempt_suffixes: [".example", ".sample", ".template", ".dist", ".md"]
